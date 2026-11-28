@@ -51,17 +51,36 @@ const serial = async (
         valorSensorUltrassonico.push(sensorUltrassonico);
 
         if (HABILITAR_OPERACAO_INSERIR) {
-            console.log("valores inseridos no banco:  Valor de Presença(" + sensorUltrassonico + "), SensorID(" + sensorID + '), Região(' + valorRegiao + ')');
-            // Este insert irá inserir os dados na tabela "leituraRegiaoFila"
-                await poolBancoDados.execute(
+            let random1 = Math.round(Math.random())
+            let random2 = Math.round(Math.random())
+
+            console.log("valores inseridos no banco:  Valor de Presença(" + sensorUltrassonico + "), SensorID(" + sensorID + ')');
+            // Este insert irá inserir os dados na tabela "leitura"
+            await poolBancoDados.execute(
                 'INSERT INTO leitura (fk_sensor, valor_leitura) VALUES (?, ?)',
                 [sensorID, sensorUltrassonico]
             );
+            await poolBancoDados.execute(
+                'INSERT INTO leitura (fk_sensor, valor_leitura) VALUES (?, ?)',
+                [2, random1]
+            );
+            await poolBancoDados.execute(
+                'INSERT INTO leitura (fk_sensor, valor_leitura) VALUES (?, ?)',
+                [3, random2]
+            );
 
+            if (sensorUltrassonico == 1 && random1 == 1 && random2 == 1) {
+                await poolBancoDados.execute(
+                    'INSERT INTO alerta (fk_caixa, fk_mercado, duracao) VALUES (?, ?, ?)',
+                    [1, 1, 1]
+                );
+            }
+
+        }
     });
 
     arduino.on('error', (mensagem) => {
-        console.error(`Erro no arduino (Mensagem: ${mensagem}`)
+        console.error(`Erro no arduino (Mensagem: ${mensagem})`)
     });
 }
 
